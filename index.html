@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'self' bermakna browser sendiri menghalang laman ini daripada menghantar fail pengguna ke luar. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Bungkus: tukar laman HTML jadi APK</title>
+<meta name="description" content="Tukar ZIP HTML, CSS dan JavaScript menjadi aplikasi Android, terus dalam browser. Fail anda tidak dimuat naik ke mana-mana.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <img src="assets/icon.svg" alt="" width="36" height="36">
+  <span class="brand">Bungkus</span>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Laman HTML anda, dibungkus jadi APK.</h1>
+    <p>Semuanya berlaku dalam browser ini. Fail anda tidak dimuat naik ke mana-mana.</p>
+  </div>
+
+  <form id="form" novalidate>
+    <section aria-labelledby="h-fail">
+      <h2 id="h-fail">Fail laman</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="project" accept=".zip,.html,.htm">
+        <strong id="drop-title">Pilih ZIP atau seret ke sini</strong>
+        <span id="drop-detail">ZIP yang ada index.html, atau satu fail .html</span>
+      </label>
+      <ul id="warnings" class="warnings" hidden></ul>
+      <p class="error" id="e-project" role="alert" hidden></p>
+    </section>
+
+    <section aria-labelledby="h-app">
+      <h2 id="h-app">Aplikasi</h2>
+      <div class="field">
+        <label for="label">Nama aplikasi</label>
+        <input id="label" maxlength="50" autocomplete="off" placeholder="Kedai Kopi">
+        <p class="error" id="e-label" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="packageId">ID aplikasi</label>
+        <input id="packageId" class="mono" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="com.kedaikopi.app">
+        <p class="hint">Mesti unik. Jangan tukar selepas aplikasi diedarkan, kerana Android akan menganggapnya aplikasi lain.</p>
+        <p class="error" id="e-packageId" role="alert" hidden></p>
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="versionName">Versi</label>
+          <input id="versionName" value="1.0" autocomplete="off">
+          <p class="error" id="e-versionName" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="versionCode">Nombor binaan</label>
+          <input id="versionCode" type="number" min="1" step="1" value="1" inputmode="numeric">
+          <p class="hint">Naikkan setiap kali kemas kini.</p>
+          <p class="error" id="e-versionCode" role="alert" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-rupa">
+      <h2 id="h-rupa">Rupa</h2>
+      <div class="pair">
+        <div class="field">
+          <label for="icon">Ikon</label>
+          <input id="icon" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+          <p class="hint">Imej segi empat sama, 512 piksel ke atas. Jika kosong, huruf pertama nama digunakan.</p>
+          <p class="error" id="e-icon" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="iconColor">Latar ikon</label>
+          <input id="iconColor" type="color" value="#1f5c3a">
+        </div>
+      </div>
+      <div class="pair">
+        <div class="field">
+          <label for="orientation">Orientasi skrin</label>
+          <select id="orientation">
+            <option value="auto">Ikut telefon</option>
+            <option value="portrait">Menegak sahaja</option>
+            <option value="landscape">Melintang sahaja</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="barColor">Warna bar status</label>
+          <input id="barColor" type="color" value="#ffffff">
+        </div>
+      </div>
+      <label class="check"><input id="fullscreen" type="checkbox"> Skrin penuh, sembunyikan bar status (sesuai untuk permainan)</label>
+    </section>
+
+    <section aria-labelledby="h-kunci">
+      <h2 id="h-kunci">Kunci tandatangan</h2>
+      <p class="lead">Android hanya menerima kemas kini yang ditandatangani dengan kunci yang sama. Kunci disimpan dalam satu fail keystore.</p>
+      <fieldset class="choice">
+        <legend class="sr">Jenis kunci</legend>
+        <label><input type="radio" name="keymode" value="new" checked> <span>Aplikasi baharu, cipta kunci</span></label>
+        <label><input type="radio" name="keymode" value="old"> <span>Kemas kini, guna kunci lama</span></label>
+      </fieldset>
+      <div class="field" id="old-key" hidden>
+        <label for="keystore">Fail keystore</label>
+        <input id="keystore" type="file" accept=".p12,.pfx,.jks,.keystore">
+        <p class="error" id="e-keystore" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="password">Kata laluan keystore</label>
+        <div class="reveal">
+          <input id="password" type="password" autocomplete="off">
+          <button type="button" id="show" aria-pressed="false">Tunjuk</button>
+        </div>
+        <p class="hint" id="password-hint">Sekurang-kurangnya 6 aksara. Kami tidak menyimpannya, jadi catat di tempat selamat.</p>
+        <p class="error" id="e-password" role="alert" hidden></p>
+      </div>
+    </section>
+  </form>
+
+  <aside aria-label="Pratonton dan hasil">
+    <div class="phone" aria-hidden="true">
+      <div class="phone-bar" id="phone-bar"><span>9:41</span><i></i></div>
+      <div class="phone-screen">
+        <canvas id="preview" width="192" height="192"></canvas>
+        <span id="preview-label">Aplikasi anda</span>
+      </div>
+    </div>
+
+    <div class="action">
+      <button type="submit" form="form" id="build">Bungkus jadi APK</button>
+      <p id="status" role="status"></p>
+      <p class="error" id="e-build" role="alert" hidden></p>
+    </div>
+
+    <div id="result" class="result" hidden tabindex="-1">
+      <h2>APK anda sudah siap</h2>
+      <a class="button" id="get-apk">Muat turun APK</a>
+      <div id="key-result">
+        <a class="button quiet" id="get-key">Muat turun keystore</a>
+        <p><strong>Simpan fail keystore ini.</strong> Tanpanya, anda tidak boleh mengemas kini aplikasi ini lagi. Kami tiada salinannya.</p>
+      </div>
+      <p>Untuk memasang, buka APK di telefon Android dan benarkan pemasangan daripada sumber ini. Perlu Android 7 atau lebih baharu.</p>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <p>APK ini untuk pemasangan terus. Google Play memerlukan format AAB, yang belum disokong.</p>
+  <p>Bungkus hanya laman yang anda miliki atau dibenarkan untuk digunakan.</p>
+</footer>
+
+<noscript><p class="error">Laman ini memerlukan JavaScript.</p></noscript>
+<script src="vendor/forge.min.js" defer></script>
+<script src="js/main.js" type="module"></script>
+</body>
+</html>

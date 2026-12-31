@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nilai package, label, versionCode dan versionName ditukar oleh js/axml.js. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.bungkus.placeholder"
+    android:versionCode="1"
+    android:versionName="@@VERSION_NAME@@">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="@@APP_LABEL@@"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Shell"
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="false">
+        <activity
+            android:name="app.bungkus.shell.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
