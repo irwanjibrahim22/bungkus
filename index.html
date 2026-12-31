@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- connect-src 'self' bermakna browser sendiri menghalang laman ini daripada menghantar fail pengguna ke luar. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Bungkus: tukar laman HTML jadi APK</title>
 <meta name="description" content="Tukar ZIP HTML, CSS dan JavaScript menjadi aplikasi Android, terus dalam browser. Fail anda tidak dimuat naik ke mana-mana.">
+<meta name="theme-color" content="#e8f0fc">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top">
-  <img src="assets/icon.svg" alt="" width="36" height="36">
-  <span class="brand">Bungkus</span>
-</header>
 
 <main>
-  <div class="intro">
-    <h1>Laman HTML anda, dibungkus jadi APK.</h1>
-    <p>Semuanya berlaku dalam browser ini. Fail anda tidak dimuat naik ke mana-mana.</p>
-  </div>
+  <header class="intro">
+    <img src="assets/icon.svg" alt="" width="176" height="176">
+    <div>
+      <p class="brand">Bungkus</p>
+      <h1>Laman HTML anda, dibungkus jadi APK.</h1>
+      <p>Semuanya berlaku dalam browser ini. Fail anda tidak dimuat naik ke mana-mana.</p>
+    </div>
+  </header>
 
   <form id="form" novalidate>
     <section aria-labelledby="h-fail">
@@ -73,7 +74,7 @@
         </div>
         <div class="field">
           <label for="iconColor">Latar ikon</label>
-          <input id="iconColor" type="color" value="#1f5c3a">
+          <input id="iconColor" type="color" value="#1557e0">
         </div>
       </div>
       <div class="pair">
@@ -90,7 +91,10 @@
           <input id="barColor" type="color" value="#ffffff">
         </div>
       </div>
-      <label class="check"><input id="fullscreen" type="checkbox"> Skrin penuh, sembunyikan bar status (sesuai untuk permainan)</label>
+      <label class="switch">
+        <input id="fullscreen" type="checkbox" role="switch">
+        <span><strong>Skrin penuh</strong> Sembunyikan bar status, sesuai untuk permainan</span>
+      </label>
     </section>
 
     <section aria-labelledby="h-kunci">
@@ -134,16 +138,19 @@
     <p class="hint" id="site-note" hidden>Anggaran sahaja. Paparan di telefon sebenar boleh sedikit berbeza.</p>
 
     <div class="action">
-      <button type="submit" form="form" id="build">Bungkus jadi APK</button>
-      <p id="status" role="status"></p>
+      <div class="lcd" id="lcd" data-step="0">
+        <p id="status" role="status">Menunggu fail laman</p>
+        <div class="leds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="well"><button type="submit" form="form" id="build">Bungkus jadi APK</button></div>
       <p class="error" id="e-build" role="alert" hidden></p>
     </div>
 
     <div id="result" class="result" hidden tabindex="-1">
       <h2>APK anda sudah siap</h2>
-      <a class="button" id="get-apk">Muat turun APK</a>
+      <div class="well"><a class="button" id="get-apk">Muat turun APK</a></div>
       <div id="key-result">
-        <a class="button quiet" id="get-key">Muat turun keystore</a>
+        <div class="well"><a class="button quiet" id="get-key">Muat turun keystore</a></div>
         <p><strong>Simpan fail keystore ini.</strong> Tanpanya, anda tidak boleh mengemas kini aplikasi ini lagi. Kami tiada salinannya.</p>
       </div>
       <p>Untuk memasang, buka APK di telefon Android dan benarkan pemasangan daripada sumber ini. Perlu Android 7 atau lebih baharu.</p>

@@ -48,7 +48,7 @@ function drawForeground({ icon, color, label }) {
     ctx.drawImage(icon.canvas, (FULL - w) / 2, (FULL - h) / 2, w, h);
   } else {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-    ctx.fillStyle = r * 299 + g * 587 + b * 114 > 150000 ? '#14251b' : '#ffffff';
+    ctx.fillStyle = r * 299 + g * 587 + b * 114 > 150000 ? '#0b1f4b' : '#ffffff';
     ctx.font = '700 170px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';

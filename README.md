@@ -49,3 +49,5 @@ Templat Android berada dalam `template/`. Selepas mengubahnya, jalankan `templat
 `npm test` mengesahkan APK dengan `apksigner`, `zipalign` dan `aapt2`. Kedua-dua arahan perlu `ANDROID_HOME`, JDK 17+ dan build-tools 36.0.0.
 
 `vendor/forge.min.js` ialah [node-forge](https://github.com/digitalbazaar/forge) 1.7.0; lesennya dalam `vendor/forge.LICENSE.txt`.
+
+`vendor/oxanium.woff2` ialah fon [Oxanium](https://github.com/sevmeyer/oxanium); lesennya dalam `vendor/oxanium.LICENSE.txt`.

@@ -33,6 +33,17 @@ function formatSize(bytes) {
   return bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`;
 }
 
+/** Paparan digital: 1 fail sedia, 2 kunci, 3 pembungkusan, 4 siap. */
+function showStatus(text, step) {
+  $('status').textContent = text;
+  $('lcd').dataset.step = step;
+}
+
+function showIdle() {
+  if (state.project) showStatus(`Sedia dibungkus: ${state.project.files.size} fail, ${formatSize(state.project.size)}`, 1);
+  else showStatus('Menunggu fail laman', 0);
+}
+
 function refresh() {
   const label = $('label').value.trim();
   if (!state.packageEdited) {
@@ -65,6 +76,7 @@ $('show-site').addEventListener('click', () => showSite(true));
 /** Hasil lama tidak lagi sepadan dengan borang, jadi sembunyikan. */
 function dropResult() {
   $('result').hidden = true;
+  showIdle();
   state.urls.forEach((u) => URL.revokeObjectURL(u));
   state.urls = [];
 }
@@ -80,6 +92,7 @@ async function chooseProject(file) {
   $('drop').classList.remove('filled');
   $('drop-title').textContent = file.name;
   $('drop-detail').textContent = 'Membaca fail…';
+  showStatus('Membaca fail…', 0);
   try {
     const project = await loadProject(file.name, await bytesOf(file));
     if (turn !== state.loading) return;
@@ -95,8 +108,10 @@ async function chooseProject(file) {
       setError('label');
     }
     refresh();
+    showIdle();
   } catch (e) {
     if (turn !== state.loading) return;
+    showStatus('Fail tidak boleh digunakan', 0);
     $('drop-detail').textContent = 'Pilih fail lain';
     setError('project', messageOf(e));
   }
@@ -183,8 +198,8 @@ $('form').addEventListener('submit', async (e) => {
   if (!meta) return;
 
   dropResult();
-  const status = async (text) => {
-    $('status').textContent = text;
+  const status = async (text, step) => {
+    showStatus(text, step);
     await paint();
   };
   // Borang dikunci supaya hasil sentiasa sepadan dengan apa yang dipaparkan.
@@ -193,7 +208,7 @@ $('form').addEventListener('submit', async (e) => {
   try {
     const isNew = isNewKey();
     const password = $('password').value;
-    await status(isNew ? 'Mencipta kunci…' : 'Membuka kunci…');
+    await status(isNew ? 'Mencipta kunci…' : 'Membuka kunci…', 2);
     let key;
     try {
       key = isNew ? await createKeystore(password, meta.label)
@@ -217,7 +232,7 @@ $('form').addEventListener('submit', async (e) => {
       },
       icons: await renderIcons({ icon: state.icon, color: $('iconColor').value, label: meta.label }),
       signer: key.signer,
-      onStep: (step) => status(step === 'pack' ? 'Membungkus fail…' : 'Menandatangani APK…'),
+      onStep: (step) => status(step === 'pack' ? 'Membungkus fail…' : 'Menandatangani APK…', 3),
     });
 
     const base = `${slugify(meta.label) || 'aplikasi'}`;
@@ -227,12 +242,13 @@ $('form').addEventListener('submit', async (e) => {
     $('key-result').hidden = !key.file;
     if (key.file) offer($('get-key'), [key.file], 'application/x-pkcs12', `${base}-keystore.p12`);
     $('result').hidden = false;
+    showStatus(`APK siap, ${formatSize(size)}`, 4);
     $('result').focus();
   } catch (error) {
     setError('build', error instanceof TypeError && /fetch/i.test(error.message)
       ? 'Templat aplikasi gagal dimuatkan. Semak sambungan internet dan cuba lagi.' : messageOf(error));
   } finally {
-    $('status').textContent = '';
+    if ($('result').hidden) showIdle();
     $('build').disabled = false;
     $('form').inert = false;
   }
