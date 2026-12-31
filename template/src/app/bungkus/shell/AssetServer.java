@@ -57,12 +57,13 @@ final class AssetServer {
                 headers.put("Content-Length", String.valueOf(total));
                 return new WebResourceResponse(mime, charset, 200, "OK", headers, in);
             }
-            skipFully(in, range[0]);
+            // WebView sendiri melangkau ke permulaan julat, jadi strim mesti bermula dari bait 0.
+            // Kita hanya menamatkannya pada hujung julat.
             long length = range[1] - range[0] + 1;
             headers.put("Content-Length", String.valueOf(length));
             headers.put("Content-Range", "bytes " + range[0] + "-" + range[1] + "/" + total);
             return new WebResourceResponse(mime, charset, 206, "Partial Content", headers,
-                    new LimitedStream(in, length));
+                    new LimitedStream(in, range[1] + 1));
         } catch (IOException e) {
             return text(404, "Not Found");
         }
@@ -121,14 +122,6 @@ final class AssetServer {
         }
     }
 
-    private static void skipFully(InputStream in, long count) throws IOException {
-        while (count > 0) {
-            long n = in.skip(count);
-            if (n <= 0) throw new IOException("skip");
-            count -= n;
-        }
-    }
-
     private static WebResourceResponse text(int status, String message) {
         return new WebResourceResponse("text/plain", "utf-8", status, message,
                 new HashMap<String, String>(), new ByteArrayInputStream(message.getBytes()));
@@ -184,6 +177,12 @@ final class AssetServer {
             int n = in.read(buf, off, (int) Math.min(len, left));
             if (n > 0) left -= n;
             return n;
+        }
+
+        @Override public long skip(long n) throws IOException {
+            long skipped = in.skip(Math.min(n, left));
+            left -= skipped;
+            return skipped;
         }
 
         @Override public int available() throws IOException {
