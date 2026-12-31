@@ -44,6 +44,8 @@ Tab **Laman** menjalankan projek dalam iframe sandbox (`js/preview.js` dan `js/p
 
 ## Pembangunan
 
+GitHub Pages menyuruh browser menyimpan fail selama 10 minit. Selepas mengubah CSS, `js/main.js` atau logo, naikkan `?v=` dalam `index.html` supaya pelawat mendapat versi baharu.
+
 Templat Android berada dalam `template/`. Selepas mengubahnya, jalankan `template/build.sh` untuk membina semula `assets/template.apk`.
 
 `npm test` mengesahkan APK dengan `apksigner`, `zipalign` dan `aapt2`. Kedua-dua arahan perlu `ANDROID_HOME`, JDK 17+ dan build-tools 36.0.0.
