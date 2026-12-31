@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- connect-src 'self' bermakna browser sendiri menghalang laman ini daripada menghantar fail pengguna ke luar. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <title>Bungkus: tukar laman HTML jadi APK</title>
 <meta name="description" content="Tukar ZIP HTML, CSS dan JavaScript menjadi aplikasi Android, terus dalam browser. Fail anda tidak dimuat naik ke mana-mana.">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -119,13 +119,19 @@
   </form>
 
   <aside aria-label="Pratonton dan hasil">
-    <div class="phone" aria-hidden="true">
-      <div class="phone-bar" id="phone-bar"><span>9:41</span><i></i></div>
-      <div class="phone-screen">
-        <canvas id="preview" width="192" height="192"></canvas>
+    <div class="tabs" role="group" aria-label="Pratonton">
+      <button type="button" id="show-icon" aria-pressed="true">Ikon</button>
+      <button type="button" id="show-site" aria-pressed="false" disabled>Laman</button>
+    </div>
+    <div class="phone" id="phone">
+      <div class="phone-bar" id="phone-bar" aria-hidden="true"><span>9:41</span><i></i></div>
+      <div class="phone-screen" id="home">
+        <canvas id="preview" width="192" height="192" aria-hidden="true"></canvas>
         <span id="preview-label">Aplikasi anda</span>
       </div>
+      <div class="site" id="site" hidden></div>
     </div>
+    <p class="hint" id="site-note" hidden>Anggaran sahaja. Paparan di telefon sebenar boleh sedikit berbeza.</p>
 
     <div class="action">
       <button type="submit" form="form" id="build">Bungkus jadi APK</button>

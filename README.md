@@ -28,6 +28,10 @@ Buka `http://localhost:8000`. Membuka `index.html` dengan klik dua kali tidak ak
 
 Aplikasi yang terhasil menghidangkan fail melalui `https://appassets.androidplatform.net/` di dalam WebView, jadi modul ES, `fetch()`, `localStorage` dan laluan seperti `/css/app.css` berfungsi. Pautan ke laman lain dibuka dalam browser telefon.
 
+## Pratonton laman
+
+Tab **Laman** menjalankan projek dalam iframe sandbox (`js/preview.js` dan `js/preview-frame.js`), jadi kod laman tidak boleh membaca kata laluan atau keystore. Ia anggaran: `localStorage` hanya kekal sementara, dan laman yang menukar halaman melalui JavaScript mungkin tidak berfungsi walaupun ia berfungsi dalam APK. Had pratonton ialah 100 MB.
+
 ## Had semasa
 
 - HTML/CSS/JS sahaja. Projek React, Vue atau Vite perlu `npm run build` dahulu, kemudian zip folder hasilnya.

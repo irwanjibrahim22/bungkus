@@ -1,6 +1,7 @@
 import { buildApk, checkMeta } from './build.js';
 import { drawPreview, loadIcon, renderIcons } from './icon.js';
 import { createKeystore, openKeystore } from './keystore.js';
+import { PREVIEW_LIMIT, closePreview, openPreview } from './preview.js';
 import { loadProject } from './project.js';
 import { AppError, slugify } from './util.js';
 
@@ -43,9 +44,23 @@ function refresh() {
   $('phone-bar').style.background = bar;
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(bar.slice(i, i + 2), 16));
   $('phone-bar').style.color = r * 299 + g * 587 + b * 114 > 150000 ? '#111' : '#fff';
-  $('phone-bar').style.visibility = $('fullscreen').checked ? 'hidden' : 'visible';
+  $('phone-bar').hidden = $('fullscreen').checked;
+  $('phone').classList.toggle('landscape', $('orientation').value === 'landscape');
   drawPreview($('preview'), { icon: state.icon, color: $('iconColor').value, label });
 }
+
+function showSite(on) {
+  $('show-icon').setAttribute('aria-pressed', String(!on));
+  $('show-site').setAttribute('aria-pressed', String(on));
+  $('home').hidden = on;
+  $('site').hidden = !on;
+  $('site-note').hidden = !on;
+  if (on) openPreview(state.project.files);
+  else closePreview(); // menghentikan bunyi dan skrip laman
+}
+
+$('show-icon').addEventListener('click', () => showSite(false));
+$('show-site').addEventListener('click', () => showSite(true));
 
 /** Hasil lama tidak lagi sepadan dengan borang, jadi sembunyikan. */
 function dropResult() {
@@ -58,6 +73,8 @@ async function chooseProject(file) {
   if (!file) return;
   const turn = ++state.loading;
   state.project = null;
+  showSite(false);
+  $('show-site').disabled = true;
   setError('project');
   $('warnings').hidden = true;
   $('drop').classList.remove('filled');
@@ -67,6 +84,7 @@ async function chooseProject(file) {
     const project = await loadProject(file.name, await bytesOf(file));
     if (turn !== state.loading) return;
     state.project = project;
+    $('show-site').disabled = project.size > PREVIEW_LIMIT;
     $('drop').classList.add('filled');
     $('drop-detail').textContent = `${project.files.size} fail, ${formatSize(project.size)}. Klik untuk tukar.`;
     $('warnings').replaceChildren(...project.warnings.map((w) =>
